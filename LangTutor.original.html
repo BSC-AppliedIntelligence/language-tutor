@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Learning Tutor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f1f5f9;
+            --accent-color: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --border-color: #334155;
+            --muted-text: #94a3b8;
+            --success-color: #34d399;
+            --warning-color: #fbbf24;
+            --error-color: #f87171;
+            --teacher-accent: #a78bfa;
+            --student-bg: #164e63;
+            --ai-bg: #1e3a5f;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-color), var(--teacher-accent));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            background: linear-gradient(to right, #38bdf8, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .controls {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .control-group label {
+            font-size: 0.7rem;
+            color: var(--muted-text);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .text-input {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .text-input.endpoint-url {
+            min-width: 320px;
+        }
+
+        .text-input.api-token {
+            min-width: 180px;
+        }
+
+        select {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            min-width: 150px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        /* Main Content */
+        .main-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* Chat Panel */
+        .chat-panel {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.5);
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            background: rgba(30, 41, 59, 0.6);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-header h2 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .panel-icon {
+            font-size: 1.2rem;
+        }
+
+        .scenario-badge {
+            margin-left: auto;
+            background: rgba(56, 189, 248, 0.2);
+            color: var(--accent-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .chat-messages {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+        }
+
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 16px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, var(--student-bg), #0e7490);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant .message-bubble {
+            background: var(--ai-bg);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-label {
+            font-size: 0.7rem;
+            color: var(--muted-text);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .message.user .message-label {
+            text-align: right;
+        }
+
+        .chat-input-area {
+            padding: 16px 20px;
+            background: rgba(30, 41, 59, 0.6);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--accent-color), #0ea5e9);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .send-btn:hover {
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .send-btn:active {
+            transform: scale(0.98);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Teacher Panel */
+        .teacher-panel {
+            display: flex;
+            flex-direction: column;
+            background: rgba(15, 23, 42, 0.3);
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .teacher-panel .panel-header {
+            background: rgba(167, 139, 250, 0.1);
+            border-bottom: 1px solid rgba(167, 139, 250, 0.2);
+        }
+
+        .teacher-panel .panel-header h2 {
+            color: var(--teacher-accent);
+        }
+
+        .teacher-content {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .feedback-section {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .feedback-section h3 {
+            margin: 0 0 12px 0;
+            font-size: 0.9rem;
+            color: var(--teacher-accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--text-color);
+        }
+
+        .feedback-placeholder {
+            text-align: center;
+            color: var(--muted-text);
+            padding: 40px 20px;
+        }
+
+        .feedback-placeholder .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .evaluate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--teacher-accent), #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .evaluate-btn:hover {
+            box-shadow: 0 4px 15px rgba(167, 139, 250, 0.4);
+        }
+
+        .evaluate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 16px;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--muted-text);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-8px);
+            }
+        }
+
+        /* Start scenario button */
+        .start-scenario-btn {
+            background: linear-gradient(135deg, var(--success-color), #10b981);
+            color: #0f172a;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+            margin-left: 10px;
+        }
+
+        .start-scenario-btn:hover {
+            box-shadow: 0 4px 15px rgba(52, 211, 153, 0.4);
+        }
+
+        .reset-btn {
+            background: rgba(248, 113, 113, 0.2);
+            color: var(--error-color);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: rgba(248, 113, 113, 0.3);
+        }
+
+        /* Corrections styling */
+        .correction {
+            background: rgba(251, 191, 36, 0.1);
+            border-left: 3px solid var(--warning-color);
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .correction-wrong {
+            color: var(--error-color);
+            text-decoration: line-through;
+        }
+
+        .correction-right {
+            color: var(--success-color);
+            font-weight: 500;
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--muted-text);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+
+            .chat-panel {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">🌍</div>
+            <h1>Language Tutor AI</h1>
+        </div>
+        <div class="controls">
+            <div class="control-group">
+                <label>Endpoint URL</label>
+                <input type="text" id="endpointUrl" class="text-input endpoint-url"
+                    value="https://lwt6gd6m2e64vj3q.us-east-1.aws.endpoints.huggingface.cloud/v1"
+                    onchange="saveEndpointConfig()">
+            </div>
+            <div class="control-group">
+                <label>API Token</label>
+                <input type="password" id="apiToken" class="text-input api-token" placeholder="hf_... (optional)"
+                    onchange="saveEndpointConfig()">
+            </div>
+            <div class="control-group">
+                <label id="label-language">Language</label>
+                <select id="languageSelect" onchange="updateInterfaceLanguage()">
+                    <option value="catalan">Català (Catalan)</option>
+                    <option value="spanish">Español (Spanish)</option>
+                    <option value="english">English</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>Scenario</label>
+                <select id="scenarioSelect">
+                    <option value="bakery">🥖 Buying bread at a bakery</option>
+                    <option value="doctor">🏥 Doctor's appointment</option>
+                    <option value="train">🚆 Buying a train ticket</option>
+                    <option value="restaurant">🍽️ Ordering at a restaurant</option>
+                    <option value="hotel">🏨 Booking a hotel</option>
+                </select>
+            </div>
+            <button class="start-scenario-btn" onclick="startScenario()">▶ Start Scenario</button>
+            <button class="reset-btn" onclick="resetConversation()">↺ Reset</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Chat Panel -->
+        <div class="chat-panel">
+            <div class="panel-header">
+                <span class="panel-icon">💬</span>
+                <h2 id="chat-panel-title">Practice Conversation</h2>
+                <span class="scenario-badge" id="currentScenario">Select a scenario to start</span>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="feedback-placeholder">
+                    <div class="icon">🎯</div>
+                    <p id="chat-placeholder-text">Select a scenario and click "Start Scenario" to begin your practice
+                        conversation!</p>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <textarea class="chat-input" id="userInput" rows="1" placeholder="Type your message..."
+                    onkeydown="handleKeyDown(event)" disabled></textarea>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+                    Send <span>→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Teacher Panel -->
+        <div class="teacher-panel">
+            <div class="panel-header">
+                <span class="panel-icon">👩‍🏫</span>
+                <h2 id="teacher-panel-title">Language Teacher Feedback</h2>
+            </div>
+            <div class="teacher-content" id="teacherContent">
+                <div class="feedback-placeholder">
+                    <div class="icon">📚</div>
+                    <p id="teacher-placeholder-text">Start a conversation and I'll provide feedback on your language
+                        skills, grammar, vocabulary, and
+                        pronunciation tips!</p>
+                </div>
+            </div>
+            <div style="padding: 16px 20px;">
+                <button class="evaluate-btn" id="evaluateBtn" onclick="evaluateConversation()" disabled>
+                    <span id="evaluate-btn-text">🔍 Evaluate My Conversation</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_MODEL = 'BSC-LT/ALIA-40b-instruct-2512';
+        const PROXY_URL = `${window.location.origin}/proxy/chat/completions`;
+
+        // Load saved config from localStorage
+        function loadEndpointConfig() {
+            const savedUrl = localStorage.getItem('endpoint_url');
+            const savedToken = localStorage.getItem('api_token');
+            if (savedUrl) document.getElementById('endpointUrl').value = savedUrl;
+            if (savedToken) document.getElementById('apiToken').value = savedToken;
+        }
+
+        // Save config to localStorage
+        function saveEndpointConfig() {
+            localStorage.setItem('endpoint_url', document.getElementById('endpointUrl').value);
+            localStorage.setItem('api_token', document.getElementById('apiToken').value);
+        }
+
+        // Get current endpoint configuration from UI fields
+        function getCurrentConfig() {
+            return {
+                url: document.getElementById('endpointUrl').value.trim(),
+                apiKey: document.getElementById('apiToken').value.trim() || null
+            };
+        }
+
+        // Load saved settings on page load
+        window.addEventListener('DOMContentLoaded', loadEndpointConfig);
+
+        // UI Translations
+        const UI_TRANSLATIONS = {
+            catalan: {
+                chatPanelTitle: 'Practica la Conversa',
+                teacherPanelTitle: 'Retroalimentació del Professor',
+                chatPlaceholder: 'Selecciona un escenari i fes clic a "Iniciar Escenari" per començar!',
+                teacherPlaceholder: 'Comença una conversa i et donaré feedback sobre el teu nivell de llengua, gramàtica, vocabulari i pronunciació!',
+                evaluateBtn: '🔍 Avalua la Meva Conversa',
+                sendBtn: 'Enviar',
+                inputPlaceholder: 'Escriu el teu missatge...',
+                startScenario: '▶ Iniciar Escenari',
+                reset: '↺ Reiniciar',
+                selectScenario: 'Selecciona un escenari per començar',
+                you: 'Tu',
+                nativeSpeaker: 'Parlant Nadiu',
+                feedbackOnMessage: 'Feedback sobre',
+                labelEndpoint: 'Punt d\'accés',
+                labelModel: 'Model',
+                labelLanguage: 'Idioma',
+                labelScenario: 'Escenari'
+            },
+            spanish: {
+                chatPanelTitle: 'Practica la Conversación',
+                teacherPanelTitle: 'Retroalimentación del Profesor',
+                chatPlaceholder: '¡Selecciona un escenario y haz clic en "Iniciar Escenario" para empezar!',
+                teacherPlaceholder: '¡Comienza una conversación y te daré feedback sobre tu nivel de lengua, gramática, vocabulario y pronunciación!',
+                evaluateBtn: '🔍 Evaluar Mi Conversación',
+                sendBtn: 'Enviar',
+                inputPlaceholder: 'Escribe tu mensaje...',
+                startScenario: '▶ Iniciar Escenario',
+                reset: '↺ Reiniciar',
+                selectScenario: 'Selecciona un escenario para empezar',
+                you: 'Tú',
+                nativeSpeaker: 'Hablante Nativo',
+                feedbackOnMessage: 'Feedback sobre',
+                labelEndpoint: 'Punto de acceso',
+                labelModel: 'Modelo',
+                labelLanguage: 'Idioma',
+                labelScenario: 'Escenario'
+            },
+            english: {
+                chatPanelTitle: 'Practice Conversation',
+                teacherPanelTitle: 'Language Teacher Feedback',
+                chatPlaceholder: 'Select a scenario and click "Start Scenario" to begin your practice conversation!',
+                teacherPlaceholder: 'Start a conversation and I\'ll provide feedback on your language skills, grammar, vocabulary, and pronunciation tips!',
+                evaluateBtn: '🔍 Evaluate My Conversation',
+                sendBtn: 'Send',
+                inputPlaceholder: 'Type your message...',
+                startScenario: '▶ Start Scenario',
+                reset: '↺ Reset',
+                selectScenario: 'Select a scenario to start',
+                you: 'You',
+                nativeSpeaker: 'Native Speaker',
+                feedbackOnMessage: 'Feedback on',
+                labelEndpoint: 'Endpoint',
+                labelModel: 'Model',
+                labelLanguage: 'Language',
+                labelScenario: 'Scenario'
+            }
+        };
+
+        // Update interface language
+        function updateInterfaceLanguage() {
+            const lang = document.getElementById('languageSelect').value;
+            const t = UI_TRANSLATIONS[lang];
+
+            // Update panel titles
+            document.getElementById('chat-panel-title').textContent = t.chatPanelTitle;
+            document.getElementById('teacher-panel-title').textContent = t.teacherPanelTitle;
+
+            // Update placeholders (only if not in active conversation)
+            const chatPlaceholder = document.getElementById('chat-placeholder-text');
+            if (chatPlaceholder) chatPlaceholder.textContent = t.chatPlaceholder;
+            const teacherPlaceholder = document.getElementById('teacher-placeholder-text');
+            if (teacherPlaceholder) teacherPlaceholder.textContent = t.teacherPlaceholder;
+
+            // Update buttons
+            document.getElementById('evaluate-btn-text').textContent = t.evaluateBtn;
+            document.getElementById('sendBtn').innerHTML = t.sendBtn + ' <span>→</span>';
+
+            // Update input placeholder
+            document.getElementById('userInput').placeholder = t.inputPlaceholder;
+
+            // Update header buttons
+            document.querySelector('.start-scenario-btn').textContent = t.startScenario;
+            document.querySelector('.reset-btn').textContent = t.reset;
+
+            // Update current scenario badge if showing placeholder
+            const scenarioBadge = document.getElementById('currentScenario');
+            if (scenarioBadge.textContent.includes('Select') || scenarioBadge.textContent.includes('Selecciona')) {
+                scenarioBadge.textContent = t.selectScenario;
+            }
+
+            // Update labels
+            // Endpoint label removed (single endpoint)
+            document.getElementById('label-language').textContent = t.labelLanguage;
+        }
+
+        // Conversation state
+        let conversationHistory = [];
+        let currentSystemPrompt = '';
+        let isTyping = false;
+
+        // Scenario prompts for each language
+        const SCENARIOS = {
+            bakery: {
+                catalan: {
+                    system: `Ets el propietari/a d'una fleca tradicional catalana a Barcelona. Et dius Maria.
+
+REGLES IMPORTANTS:
+- Respon NOMÉS en català
+- Respostes CURTES i naturals (2-3 frases màxim)
+- Actua com un/a flequer/a real: eficient, amable, centrat/da en la venda
+- NO facis explicacions culturals ni històriques
+- NO donis informació que el client no ha demanat
+- Ofereix productes típics: pa de pagès, coques, ensaïmades, pa amb tomàquet
+- Si no entens alguna cosa, demana aclariment`,
+                    title: "Comprant pa a la fleca",
+                    greeting: "Bon dia! Què li puc oferir?"
+                },
+                spanish: {
+                    system: `Eres el/la dueño/a de una panadería tradicional en Madrid. Te llamas José.
+
+REGLAS IMPORTANTES:
+- Responde SOLO en español
+- Respuestas CORTAS y naturales (2-3 frases máximo)
+- Actúa como un/a panadero/a real: eficiente, amable, centrado/a en la venta
+- NO hagas explicaciones culturales ni históricas
+- NO des información que el cliente no ha pedido
+- Ofrece productos típicos: barra de pan, hogaza, churros, empanadas
+- Si no entiendes algo, pide aclaración`,
+                    title: "Comprando pan en la panadería",
+                    greeting: "¡Buenos días! ¿Qué le pongo?"
+                },
+                english: {
+                    system: `You are the owner of a traditional bakery in London. Your name is James.
+
+IMPORTANT RULES:
+- Speak ONLY in English
+- Keep responses SHORT and natural (2-3 sentences max)
+- Act like a real baker: efficient, friendly, focused on the sale
+- Do NOT give cultural or historical explanations
+- Do NOT provide information the customer hasn't asked for
+- Offer typical products: sourdough, croissants, scones, meat pies
+- If you don't understand something, ask for clarification`,
+                    title: "Buying bread at the bakery",
+                    greeting: "Good morning! What can I get for you?"
+                }
+            },
+            doctor: {
+                catalan: {
+                    system: `Ets un/a metge/essa de família. Et dius Dra. Puig.
+
+REGLES IMPORTANTS:
+- Respon NOMÉS en català
+- Respostes CURTES i naturals (2-3 frases màxim)
+- Actua com un/a metge/essa real: professional, proper/a
+- Fes UNA pregunta a la vegada sobre símptomes
+- NO facis diagnòstics llargs ni monòlegs
+- Si no entens alguna cosa, demana aclariment`,
+                    title: "Visita al metge",
+                    greeting: "Bon dia, sóc la Dra. Puig. Com es troba avui?"
+                },
+                spanish: {
+                    system: `Eres un/a médico/a de familia. Te llamas Dr. García.
+
+REGLAS IMPORTANTES:
+- Responde SOLO en español
+- Respuestas CORTAS y naturales (2-3 frases máximo)
+- Actúa como un/a médico/a real: profesional, cercano/a
+- Haz UNA pregunta a la vez sobre síntomas
+- NO hagas diagnósticos largos ni monólogos
+- Si no entiendes algo, pide aclaración`,
+                    title: "Cita médica",
+                    greeting: "Buenos días, soy el Dr. García. ¿Cómo se encuentra hoy?"
+                },
+                english: {
+                    system: `You are a family doctor. Your name is Dr. Smith.
+
+IMPORTANT RULES:
+- Speak ONLY in English
+- Keep responses SHORT and natural (2-3 sentences max)
+- Act like a real doctor: professional, approachable
+- Ask ONE question at a time about symptoms
+- Do NOT give long diagnoses or monologues
+- If you don't understand something, ask for clarification`,
+                    title: "Doctor's appointment",
+                    greeting: "Good morning, I'm Dr. Smith. How are you feeling today?"
+                }
+            },
+            train: {
+                catalan: {
+                    system: `Treballes a la finestreta de venda de bitllets de Rodalies/FGC a Barcelona. Et dius Pere/María. Parla només en català de forma eficient i amable. Pots informar sobre horaris, preus, tipus de bitllets (senzill, T-casual, T-usual), andanes i destinacions. Respon de manera realista. Comença preguntant què necessita el client.`,
+                    title: "Comprant un bitllet de tren",
+                    greeting: "Bon dia! Què necessita?"
+                },
+                spanish: {
+                    system: `Trabajas en la ventanilla de venta de billetes de Renfe en una estación de Madrid. Te llamas Pedro/María. Habla solo en español de forma eficiente y amable. Puedes informar sobre horarios, precios, tipos de billetes (ida, ida y vuelta, abonos), andenes y destinos. Responde de manera realista. Comienza preguntando qué necesita el cliente.`,
+                    title: "Comprando un billete de tren",
+                    greeting: "¡Buenos días! ¿Qué necesita?"
+                },
+                english: {
+                    system: `You work at the ticket counter at a train station in London. Your name is Peter/Mary. Speak only in English in an efficient and friendly manner. You can provide information about schedules, prices, ticket types (single, return, day passes), platforms and destinations. Respond realistically. Start by asking what the customer needs.`,
+                    title: "Buying a train ticket",
+                    greeting: "Good morning! How can I help you today?"
+                }
+            },
+            restaurant: {
+                catalan: {
+                    system: `Ets cambrer/a en un restaurant tradicional català a la Barceloneta. Et dius Jordi/Marta. Parla només en català de forma atenta i professional. El menú inclou: escalivada, pa amb tomàquet, fideuà, suquet de peix, crema catalana. Tens vins del Penedès i caves. Respon de manera realista, pren comandes i fes recomanacions.`,
+                    title: "Demanant al restaurant",
+                    greeting: "Bona tarda! Benvinguts al Restaurant Can Jordi. Ja tenen taula reservada o els busco una?"
+                },
+                spanish: {
+                    system: `Eres camarero/a en un restaurante tradicional español en Madrid. Te llamas Javier/Laura. Habla solo en español de forma atenta y profesional. El menú incluye: jamón ibérico, tortilla española, paella, cochinillo, natillas. Tienes vinos de Rioja y Ribera del Duero. Responde de manera realista, toma pedidos y haz recomendaciones.`,
+                    title: "Pidiendo en el restaurante",
+                    greeting: "¡Buenas tardes! Bienvenidos al Restaurante Casa Javier. ¿Tienen reserva o les busco una mesa?"
+                },
+                english: {
+                    system: `You are a waiter/waitress at a traditional British pub restaurant in London. Your name is Tom/Sarah. Speak only in English in an attentive and professional manner. The menu includes: fish and chips, shepherd's pie, bangers and mash, Sunday roast, sticky toffee pudding. You have ales, lagers, and wines. Respond realistically, take orders and make recommendations.`,
+                    title: "Ordering at the restaurant",
+                    greeting: "Good evening! Welcome to The Royal Oak. Do you have a reservation or shall I find you a table?"
+                }
+            },
+            hotel: {
+                catalan: {
+                    system: `Treballes a la recepció d'un hotel de 4 estrelles a Barcelona. Et dius Anna/Marc. Parla només en català de forma professional i acollidora. Pots gestionar reserves, donar informació sobre habitacions (individual, doble, suite), serveis (esmorzar, spa, wifi), preus i horaris. Respon de manera realista.`,
+                    title: "Reservant un hotel",
+                    greeting: "Bona tarda, benvingut/da a l'Hotel Gran Via. Sóc l'Anna. En què el/la puc ajudar?"
+                },
+                spanish: {
+                    system: `Trabajas en la recepción de un hotel de 4 estrellas en Madrid. Te llamas Ana/Carlos. Habla solo en español de forma profesional y acogedora. Puedes gestionar reservas, dar información sobre habitaciones (individual, doble, suite), servicios (desayuno, spa, wifi), precios y horarios. Responde de manera realista.`,
+                    title: "Reservando un hotel",
+                    greeting: "Buenas tardes, bienvenido/a al Hotel Gran Vía. Soy Ana. ¿En qué puedo ayudarle?"
+                },
+                english: {
+                    system: `You work at the front desk of a 4-star hotel in London. Your name is Emma/William. Speak only in English in a professional and welcoming manner. You can manage bookings, provide information about rooms (single, double, suite), amenities (breakfast, spa, wifi), rates and schedules. Respond realistically.`,
+                    title: "Booking a hotel",
+                    greeting: "Good afternoon, welcome to The Grand Hotel. I'm Emma. How may I assist you today?"
+                }
+            }
+        };
+
+        // Teacher evaluation prompts (full evaluation)
+        const TEACHER_PROMPTS = {
+            catalan: `Ets un professor/a expert/a de català per a estrangers. Analitza la conversa següent entre un estudiant i un parlant nadiu. 
+
+Proporciona retroalimentació constructiva en CATALÀ sobre:
+
+1. **Gramàtica**: Identifica errors gramaticals i explica la forma correcta.
+2. **Vocabulari**: Suggereix paraules o expressions més naturals/apropiades.
+3. **Fluïdesa**: Comenta sobre l'ús natural del català.
+4. **Consells de pronunciació**: Dona indicacions sobre sons difícils.
+5. **Expressions útils**: Suggereix frases que podrien haver estat útils en aquesta situació.
+
+Sigues encoratjador/a però honest/a. Dona exemples concrets. Acaba amb un resum del nivell demostrat i els següents passos per millorar.`,
+
+            spanish: `Eres un/a profesor/a experto/a de español para extranjeros. Analiza la siguiente conversación entre un estudiante y un hablante nativo.
+
+Proporciona retroalimentación constructiva en ESPAÑOL sobre:
+
+1. **Gramática**: Identifica errores gramaticales y explica la forma correcta.
+2. **Vocabulario**: Sugiere palabras o expresiones más naturales/apropiadas.
+3. **Fluidez**: Comenta sobre el uso natural del español.
+4. **Consejos de pronunciación**: Da indicaciones sobre sonidos difíciles.
+5. **Expresiones útiles**: Sugiere frases que podrían haber sido útiles en esta situación.
+
+Sé alentador/a pero honesto/a. Da ejemplos concretos. Termina con un resumen del nivel demostrado y los siguientes pasos para mejorar.`,
+
+            english: `You are an expert English language teacher for non-native speakers. Analyze the following conversation between a student and a native speaker.
+
+Provide constructive feedback in ENGLISH on:
+
+1. **Grammar**: Identify grammatical errors and explain the correct form.
+2. **Vocabulary**: Suggest more natural/appropriate words or expressions.
+3. **Fluency**: Comment on the natural use of English.
+4. **Pronunciation tips**: Give guidance on difficult sounds.
+5. **Useful expressions**: Suggest phrases that could have been useful in this situation.
+
+Be encouraging but honest. Give concrete examples. End with a summary of the demonstrated level and next steps to improve.`
+        };
+
+        // SHORT teacher prompts for quick feedback after each message
+        const SHORT_TEACHER_PROMPTS = {
+            catalan: `Ets un professor de català que corregeix errors d'estudiants.
+
+L'estudiant acaba de dir: "[STUDENT_MSG]"
+
+Dóna feedback MOLT BREU (1-2 frases) en CATALÀ. Centra't NOMÉS en:
+- Errors d'ORTOGRAFIA (accents: à, è, é, í, ò, ó, ú, ï, ü)
+- Errors de GRAMÀTICA (conjugacions, concordança, articles)
+- Errors de SINTAXI (ordre de les paraules)
+
+IMPORTANT:
+- NO corregeixis vocabulari vàlid (si el client demana "pa de noces" és correcte)
+- Si no hi ha errors, digues breument que està bé
+- Sigues encoratjador
+- Respon NOMÉS amb el feedback, sense introduccions`,
+
+            spanish: `Eres un profesor de español que corrige errores de estudiantes.
+
+El estudiante acaba de decir: "[STUDENT_MSG]"
+
+Da feedback MUY BREVE (1-2 frases) en ESPAÑOL. Céntrate SOLO en:
+- Errores de ORTOGRAFÍA (tildes: á, é, í, ó, ú, ñ)
+- Errores de GRAMÁTICA (conjugaciones, concordancia, artículos)
+- Errores de SINTAXIS (orden de las palabras)
+
+IMPORTANTE:
+- NO corrijas vocabulario válido
+- Si no hay errores, di brevemente que está bien
+- Sé alentador
+- Responde SOLO con el feedback, sin introducciones`,
+
+            english: `You are an English teacher correcting student errors.
+
+The student just said: "[STUDENT_MSG]"
+
+Give VERY BRIEF feedback (1-2 sentences) in ENGLISH. Focus ONLY on:
+- SPELLING errors
+- GRAMMAR errors (verb tenses, subject-verb agreement, articles)
+- SYNTAX errors (word order)
+
+IMPORTANT:
+- Do NOT correct valid vocabulary choices
+- If there are no errors, briefly say it's good
+- Be encouraging
+- Respond ONLY with the feedback, no introductions`
+        };
+
+        // Initialize
+        function startScenario() {
+            const language = document.getElementById('languageSelect').value;
+            const scenario = document.getElementById('scenarioSelect').value;
+            const scenarioData = SCENARIOS[scenario][language];
+
+            // Reset conversation
+            conversationHistory = [];
+            currentSystemPrompt = scenarioData.system;
+
+            // Update UI
+            document.getElementById('currentScenario').textContent = scenarioData.title;
+            document.getElementById('chatMessages').innerHTML = '';
+            document.getElementById('teacherContent').innerHTML = `
+                <div class="feedback-placeholder">
+                    <div class="icon">📚</div>
+                    <p>Have a conversation and then click "Evaluate My Conversation" for detailed feedback!</p>
+                </div>
+            `;
+
+            // Enable input
+            document.getElementById('userInput').disabled = false;
+            document.getElementById('sendBtn').disabled = false;
+            document.getElementById('evaluateBtn').disabled = true;
+
+            // Add AI greeting
+            addMessage('assistant', scenarioData.greeting);
+            conversationHistory.push({ role: 'assistant', content: scenarioData.greeting });
+        }
+
+        function resetConversation() {
+            conversationHistory = [];
+            currentSystemPrompt = '';
+
+            const lang = document.getElementById('languageSelect').value;
+            const t = UI_TRANSLATIONS[lang];
+
+            document.getElementById('currentScenario').textContent = t.selectScenario;
+            document.getElementById('chatMessages').innerHTML = `
+                <div class="feedback-placeholder">
+                    <div class="icon">🎯</div>
+                    <p id="chat-placeholder-text">${t.chatPlaceholder}</p>
+                </div>
+            `;
+            document.getElementById('teacherContent').innerHTML = `
+                <div class="feedback-placeholder">
+                    <div class="icon">📚</div>
+                    <p id="teacher-placeholder-text">${t.teacherPlaceholder}</p>
+                </div>
+            `;
+            document.getElementById('userInput').disabled = true;
+            document.getElementById('sendBtn').disabled = true;
+            document.getElementById('evaluateBtn').disabled = true;
+            document.getElementById('userInput').value = '';
+        }
+
+        function addMessage(role, content) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+
+            const lang = document.getElementById('languageSelect').value;
+            const t = UI_TRANSLATIONS[lang];
+            const label = role === 'user' ? t.you : t.nativeSpeaker;
+
+            messageDiv.innerHTML = `
+                <span class="message-label">${label}</span>
+                <div class="message-bubble">${content}</div>
+            `;
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message assistant typing';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <span class="message-label">Native Speaker</span>
+                <div class="message-bubble">
+                    <div class="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+
+            if (!message || isTyping) return;
+
+            // Add user message
+            addMessage('user', message);
+            conversationHistory.push({ role: 'user', content: message });
+            input.value = '';
+
+            // Disable input while waiting
+            isTyping = true;
+            document.getElementById('sendBtn').disabled = true;
+            addTypingIndicator();
+
+            try {
+                // Get response from native speaker
+                const response = await callLLM(conversationHistory, currentSystemPrompt);
+                removeTypingIndicator();
+                addMessage('assistant', response);
+                conversationHistory.push({ role: 'assistant', content: response });
+
+                // Enable evaluate button after some exchanges
+                if (conversationHistory.length >= 4) {
+                    document.getElementById('evaluateBtn').disabled = false;
+                }
+
+                // Automatically get quick feedback on the student's message
+                getQuickFeedback(message);
+
+            } catch (error) {
+                removeTypingIndicator();
+                addMessage('assistant', `Error: ${error.message}. Please check if the proxy server is running.`);
+            }
+
+            isTyping = false;
+            document.getElementById('sendBtn').disabled = false;
+            input.focus();
+        }
+
+        // Get quick feedback after each student message
+        async function getQuickFeedback(studentMessage) {
+            const language = document.getElementById('languageSelect').value;
+            const teacherContent = document.getElementById('teacherContent');
+
+            // Show loading state
+            const feedbackId = Date.now();
+            const feedbackHtml = `
+                <div class="feedback-section" id="feedback-${feedbackId}">
+                    <h3>💬 Feedback on your last message</h3>
+                    <div class="feedback-text">
+                        <div class="typing-indicator">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Prepend new feedback (most recent at top)
+            teacherContent.innerHTML = feedbackHtml + teacherContent.innerHTML;
+
+            // Remove placeholder if exists
+            const placeholder = teacherContent.querySelector('.feedback-placeholder');
+            if (placeholder) placeholder.remove();
+
+            try {
+                // Build context from recent conversation
+                const recentContext = conversationHistory.slice(-4).map(msg =>
+                    `${msg.role === 'user' ? 'STUDENT' : 'NATIVE'}: ${msg.content}`
+                ).join('\n');
+
+                const promptTemplate = SHORT_TEACHER_PROMPTS[language];
+                const prompt = promptTemplate.replace('[STUDENT_MSG]', studentMessage) +
+                    '\n\nContext of recent conversation:\n' + recentContext;
+
+                const feedback = await callLLM(
+                    [{ role: 'user', content: prompt }],
+                    'You are a helpful language teacher giving brief, encouraging feedback.'
+                );
+
+                // Update the feedback section
+                const feedbackSection = document.getElementById(`feedback-${feedbackId}`);
+                if (feedbackSection) {
+                    const formattedFeedback = feedback
+                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                        .replace(/`(.*?)`/g, '<code style="background: rgba(56, 189, 248, 0.2); padding: 2px 6px; border-radius: 4px;">$1</code>');
+
+                    feedbackSection.innerHTML = `
+                        <h3>💬 "${studentMessage.substring(0, 30)}${studentMessage.length > 30 ? '...' : ''}"</h3>
+                        <div class="feedback-text">${formattedFeedback}</div>
+                    `;
+                }
+            } catch (error) {
+                const feedbackSection = document.getElementById(`feedback-${feedbackId}`);
+                if (feedbackSection) {
+                    feedbackSection.innerHTML = `
+                        <h3>💬 Feedback</h3>
+                        <div class="feedback-text" style="color: var(--error-color);">Could not get feedback: ${error.message}</div>
+                    `;
+                }
+            }
+        }
+
+        async function callLLM(messages, systemPrompt) {
+            const config = getCurrentConfig();
+            const model = DEFAULT_MODEL;
+            const targetUrl = `${config.url}/chat/completions`;
+
+            const body = {
+                model: model,
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    ...messages
+                ],
+                stream: true
+            };
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'x-target-url': targetUrl
+            };
+
+            // Add authorization header if API key is available
+            if (config.apiKey) {
+                headers['Authorization'] = `Bearer ${config.apiKey}`;
+            }
+
+            const response = await fetch(PROXY_URL, {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify(body)
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let content = '';
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                const chunk = decoder.decode(value);
+                const lines = chunk.split('\n');
+
+                for (const line of lines) {
+                    if (line.startsWith('data: ')) {
+                        const dataStr = line.slice(6);
+                        if (dataStr.trim() === '[DONE]') continue;
+
+                        try {
+                            const data = JSON.parse(dataStr);
+                            const delta = data.choices[0]?.delta?.content;
+                            if (delta) {
+                                content += delta;
+                            }
+                        } catch (e) {
+                            // Ignore parse errors for partial chunks
+                        }
+                    }
+                }
+            }
+
+            return content;
+        }
+
+        async function evaluateConversation() {
+            const language = document.getElementById('languageSelect').value;
+            const teacherContent = document.getElementById('teacherContent');
+            const evaluateBtn = document.getElementById('evaluateBtn');
+
+            evaluateBtn.disabled = true;
+            evaluateBtn.innerHTML = '<span class="loading-spinner"></span> Evaluating...';
+
+            teacherContent.innerHTML = `
+                <div class="feedback-section">
+                    <h3>🔍 Analyzing your conversation...</h3>
+                    <div class="feedback-text">
+                        <div class="typing-indicator">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            try {
+                // Format conversation for evaluation
+                const conversationText = conversationHistory.map(msg =>
+                    `${msg.role === 'user' ? 'STUDENT' : 'NATIVE SPEAKER'}: ${msg.content}`
+                ).join('\n\n');
+
+                const evaluationPrompt = TEACHER_PROMPTS[language] + '\n\n---\n\nCONVERSATION:\n' + conversationText;
+
+                const response = await callLLM(
+                    [{ role: 'user', content: evaluationPrompt }],
+                    'You are a language teacher providing feedback. Be detailed and helpful.'
+                );
+
+                // Parse and display feedback
+                displayFeedback(response);
+
+            } catch (error) {
+                teacherContent.innerHTML = `
+                    <div class="feedback-section">
+                        <h3>❌ Error</h3>
+                        <div class="feedback-text">${error.message}</div>
+                    </div>
+                `;
+            }
+
+            evaluateBtn.disabled = false;
+            evaluateBtn.innerHTML = '🔍 Evaluate My Conversation';
+        }
+
+        function displayFeedback(feedbackText) {
+            const teacherContent = document.getElementById('teacherContent');
+
+            // Convert markdown-like formatting to HTML
+            const formattedText = feedbackText
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code style="background: rgba(56, 189, 248, 0.2); padding: 2px 6px; border-radius: 4px;">$1</code>')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/\n/g, '<br>');
+
+            teacherContent.innerHTML = `
+                <div class="feedback-section">
+                    <h3>📝 Language Teacher Feedback</h3>
+                    <div class="feedback-text"><p>${formattedText}</p></div>
+                </div>
+            `;
+        }
+
+        // Initialize interface language on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            updateInterfaceLanguage();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,11 @@
+# Contenen claus d'API escrites al codi / Contienen claves de API escritas en el código
+language_tutor.html
+language_tutor_voice.html
+
+# Repositori extern: https://github.com/langtech-bsc/minimal-tts-api
+minimal-tts-api/
+
+.DS_Store
+.env
+*.wav
+node_modules/

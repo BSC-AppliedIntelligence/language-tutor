@@ -1,0 +1,47 @@
+# Language Tutor on VM01 (internal, https://tutor.v.langtech.es).
+# Deploy in Portainer: Stacks → Add stack → Web editor, paste this file.
+# Needs the swarm secret `langtutor_hf_token` (Secrets → Add secret) and the
+# app files in /home/slucas/langtutor on the host (see README.md).
+version: "3.8"
+
+services:
+  app:
+    image: node:22-alpine
+    command: ["node", "/app/server.js"]
+    environment:
+      PORT: "8080"
+      LANGTUTOR_HF_TOKEN_FILE: /run/secrets/langtutor_hf_token
+    secrets:
+      - langtutor_hf_token
+    volumes:
+      - /home/slucas/langtutor:/app:ro
+    networks:
+      - traefik-public
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+      labels:
+        traefik.enable: "true"
+        traefik.swarm.network: traefik-public
+        traefik.http.routers.langtutor.rule: Host(`tutor.v.langtech.es`)
+        traefik.http.routers.langtutor.entrypoints: websecure
+        traefik.http.routers.langtutor.tls: "true"
+        traefik.http.services.langtutor.loadbalancer.server.port: "8080"
+
+networks:
+  traefik-public:
+    external: true
+
+secrets:
+  langtutor_hf_token:
+    external: true
