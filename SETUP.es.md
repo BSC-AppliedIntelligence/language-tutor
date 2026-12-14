@@ -20,7 +20,7 @@ contenía claves de API escritas en el código; pedid una copia sin claves si lo
 ## 2. Obtener el código
 
 ```bash
-git clone https://gitlab.bsc.es/applied-intelligence/internal-rd-projects/language-tutor.git "Language Tutor"
+git clone https://github.com/BSC-AppliedIntelligence/language-tutor.git "Language Tutor"
 cd "Language Tutor"
 git clone https://github.com/langtech-bsc/minimal-tts-api
 ```

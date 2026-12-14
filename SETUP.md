@@ -20,7 +20,7 @@ claus d'API escrites al codi; demaneu-ne una còpia sense claus si el necessiteu
 ## 2. Obtenir el codi
 
 ```bash
-git clone https://gitlab.bsc.es/applied-intelligence/internal-rd-projects/language-tutor.git "Language Tutor"
+git clone https://github.com/BSC-AppliedIntelligence/language-tutor.git "Language Tutor"
 cd "Language Tutor"
 git clone https://github.com/langtech-bsc/minimal-tts-api
 ```
